@@ -1,0 +1,385 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOfficialSalvadorSlug(slug) {
+      return slug in ["acupe","aeroporto","aguas-claras","alto-da-terezinha","alto-das-pombas","alto-do-cabrito","alto-do-coqueirinho","amaralina","aquarius","areia-branca","arenoso","arraial-do-retiro","bairro-da-paz","baixa-de-quintas","barbalho","barra","barreiras","barris","beiru-tancredo-neves","boa-viagem","boa-vista-de-brotas","boa-vista-de-sao-caetano","boca-da-mata","boca-do-rio","bom-jua","bonfim","brotas","cabula","cabula-vi","caixa-d-agua","cajazeiras-ii","cajazeiras-iv","cajazeiras-v","cajazeiras-vi","cajazeiras-vii","cajazeiras-viii","cajazeiras-x","cajazeiras-xi","calabar","calabetao","calcada","caminho-das-arvores","caminho-de-areia","campinas-de-piraja","canabrava","candeal","canela","capelinha","cassange","castelo-branco","centro","centro-administrativo-da-bahia","centro-historico","chame-chame","chapada-do-rio-vermelho","cidade-nova","colinas-de-periperi","comercio","cosme-de-farias","costa-azul","coutos","curuzu","dois-de-julho","dom-avelar","doron","engenho-velho-da-federacao","engenho-velho-de-brotas","engomadeira","fazenda-coutos","fazenda-grande-do-retiro","fazenda-grande-i","fazenda-grande-ii","fazenda-grande-iii","fazenda-grande-iv","federacao","garcia","graca","granjas-rurais-presidente-vargas","horto-florestal","iapi","ilha-amarela","ilha-de-bom-jesus-dos-passos","ilha-de-mare","ilha-dos-frades","imbui","itacaranha","itaigara","itapua","itinga","jaguaripe-i","jardim-armacao","jardim-cajazeiras","jardim-das-margaridas","jardim-nova-esperanca","jardim-santo-inacio","lapinha","liberdade","lobato","luiz-anselmo","macaubas","mangueira","marechal-rondon","mares","massaranduba","mata-escura","matatu","mirantes-de-periperi","monte-serrat","moradas-da-lagoa","mussurunga","narandiba","nazare","nordeste-de-amaralina","nova-brasilia","nova-constituinte","nova-esperanca","nova-sussuarana","novo-horizonte","novo-marotinho","ondina","palestina","paripe","patamares","pau-da-lima","pau-miudo","periperi","pernambues","pero-vaz","piata","piraja","pituacu","pituba","plataforma","porto-seco-piraja","praia-grande","resgate","retiro","ribeira","rio-sena","rio-vermelho","roma","saboeiro","santa-cruz","santa-luzia","santa-monica","santo-agostinho","santo-antonio","sao-caetano","sao-cristovao","sao-goncalo","sao-joao-do-cabrito","sao-marcos","sao-rafael","sao-tome","saramandaia","saude","sete-de-abril","stella-maris","stiep","sussuarana","tororo","trobogy","uruguai","vale-das-pedrinhas","vale-dos-lagos","valeria","vila-canaria","vila-laura","vila-ruy-barbosa-jardim-cruzeiro","vista-alegre","vitoria"];
+    }
+
+    function isOfficialSalvadorBairro(nome, normalizado) {
+      return nome in ["Acupe","Aeroporto","Águas Claras","Alto da Terezinha","Alto das Pombas","Alto do Cabrito","Alto do Coqueirinho","Amaralina","Aquarius","Areia Branca","Arenoso","Arraial do Retiro","Bairro da Paz","Baixa de Quintas","Barbalho","Barra","Barreiras","Barris","Beiru/Tancredo Neves","Boa Viagem","Boa Vista de Brotas","Boa Vista de São Caetano","Boca da Mata","Boca do Rio","Bom Juá","Bonfim","Brotas","Cabula","Cabula VI","Caixa D'Água","Cajazeiras II","Cajazeiras IV","Cajazeiras V","Cajazeiras VI","Cajazeiras VII","Cajazeiras VIII","Cajazeiras X","Cajazeiras XI","Calabar","Calabetão","Calçada","Caminho das Árvores","Caminho de Areia","Campinas de Pirajá","Canabrava","Candeal","Canela","Capelinha","Cassange","Castelo Branco","Centro","Centro Administrativo da Bahia","Centro Histórico","Chame-Chame","Chapada do Rio Vermelho","Cidade Nova","Colinas de Periperi","Comércio","Cosme de Farias","Costa Azul","Coutos","Curuzu","Dois de Julho","Dom Avelar","Doron","Engenho Velho da Federação","Engenho Velho de Brotas","Engomadeira","Fazenda Coutos","Fazenda Grande do Retiro","Fazenda Grande I","Fazenda Grande II","Fazenda Grande III","Fazenda Grande IV","Federação","Garcia","Graça","Granjas Rurais Presidente Vargas","Horto Florestal","IAPI","Ilha Amarela","Ilha de Bom Jesus dos Passos","Ilha de Maré","Ilha dos Frades","Imbuí","Itacaranha","Itaigara","Itapuã","Itinga","Jaguaripe I","Jardim Armação","Jardim Cajazeiras","Jardim das Margaridas","Jardim Nova Esperança","Jardim Santo Inácio","Lapinha","Liberdade","Lobato","Luiz Anselmo","Macaúbas","Mangueira","Marechal Rondon","Mares","Massaranduba","Mata Escura","Matatu","Mirantes de Periperi","Monte Serrat","Moradas da Lagoa","Mussurunga","Narandiba","Nazaré","Nordeste de Amaralina","Nova Brasília","Nova Constituinte","Nova Esperança","Nova Sussuarana","Novo Horizonte","Novo Marotinho","Ondina","Palestina","Paripe","Patamares","Pau da Lima","Pau Miúdo","Periperi","Pernambués","Pero Vaz","Piatã","Pirajá","Pituaçu","Pituba","Plataforma","Porto Seco Pirajá","Praia Grande","Resgate","Retiro","Ribeira","Rio Sena","Rio Vermelho","Roma","Saboeiro","Santa Cruz","Santa Luzia","Santa Mônica","Santo Agostinho","Santo Antônio","São Caetano","São Cristóvão","São Gonçalo","São João do Cabrito","São Marcos","São Rafael","São Tomé","Saramandaia","Saúde","Sete de Abril","Stella Maris","STIEP","Sussuarana","Tororó","Trobogy","Uruguai","Vale das Pedrinhas","Vale dos Lagos","Valéria","Vila Canária","Vila Laura","Vila Ruy Barbosa/Jardim Cruzeiro","Vista Alegre","Vitória"]
+        && normalizado is string
+        && normalizado.size() >= 2
+        && normalizado.size() <= 100
+        && normalizado.matches('^[a-z0-9 \'/-]+$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['name', 'email', 'createdAt'])
+        && data.keys().hasOnly([
+          'name',
+          'email',
+          'createdAt',
+          'photoDataUrl',
+          'reputationScore',
+          'rejectedCount',
+          'confirmedReportsCount',
+          'trialStartedAtMs',
+          'subscriptionStatus'
+        ])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && (!('photoDataUrl' in data) || (
+          data.photoDataUrl is string
+          && data.photoDataUrl.size() <= 60000
+          && (data.photoDataUrl == '' || data.photoDataUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+        ))
+        && (!('reputationScore' in data) || (data.reputationScore is number && data.reputationScore >= 0.0 && data.reputationScore <= 5.0))
+        && (!('rejectedCount' in data) || (data.rejectedCount is int && data.rejectedCount >= 0 && data.rejectedCount <= 100000))
+        && (!('confirmedReportsCount' in data) || (data.confirmedReportsCount is int && data.confirmedReportsCount >= 0 && data.confirmedReportsCount <= 100000))
+        && (!('trialStartedAtMs' in data) || (data.trialStartedAtMs is int && data.trialStartedAtMs >= 0))
+        && (!('subscriptionStatus' in data) || data.subscriptionStatus in ['trial', 'active', 'read_only']);
+    }
+
+    function isValidReputation(data, userId) {
+      return data.keys().hasAll(['userId', 'score', 'rejectedCount', 'confirmedCount', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'score', 'rejectedCount', 'confirmedCount', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.score is number
+        && data.score >= 0.0
+        && data.score <= 5.0
+        && data.rejectedCount is int
+        && data.rejectedCount >= 0
+        && data.rejectedCount <= 100000
+        && data.confirmedCount is int
+        && data.confirmedCount >= 0
+        && data.confirmedCount <= 100000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSalvadorNeighborhood(data, neighborhoodId) {
+      return data.keys().hasAll(['slug', 'nome', 'normalizado', 'zona', 'lat', 'lng', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'nome', 'normalizado', 'zona', 'lat', 'lng', 'updatedAt'])
+        && data.slug is string
+        && data.slug == neighborhoodId
+        && isOfficialSalvadorSlug(data.slug)
+        && data.nome is string
+        && data.nome.size() >= 2
+        && data.nome.size() <= 100
+        && data.normalizado is string
+        && data.normalizado.size() >= 2
+        && data.normalizado.size() <= 100
+        && isOfficialSalvadorBairro(data.nome, data.normalizado)
+        && data.zona in ['Centro & Baía', 'Orla Atlântica', 'Miolo & Paralela', 'Cidade Baixa', 'Subúrbio Ferroviário']
+        && data.lat is number
+        && data.lat >= -13.1 && data.lat <= -12.7
+        && data.lng is number
+        && data.lng >= -38.6 && data.lng <= -38.25
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOccurrenceType(tipo) {
+      return tipo in [
+        'Troca de tiros',
+        'Disparo de arma de fogo',
+        'Assalto',
+        'Iluminação ruim',
+        'Outros'
+      ];
+    }
+
+    function isValidPeriodo(periodo) {
+      return periodo in ['Manhã', 'Tarde', 'Noite', 'Madrugada'];
+    }
+
+    function isValidVotingState(data) {
+      return data.status in ['pending', 'confirmed', 'rejected']
+        && data.confirmCount is int
+        && data.confirmCount >= 0
+        && data.confirmCount <= 100000
+        && data.rejectCount is int
+        && data.rejectCount >= 0
+        && data.rejectCount <= 100000
+        && data.confirmedAtMs is int
+        && data.confirmedAtMs >= 0
+        && data.expiresAtMs is int
+        && data.expiresAtMs >= 0
+        && (!('penaltyApplied' in data) || data.penaltyApplied is bool)
+        && (
+          (
+            (data.confirmCount + data.rejectCount) > 0
+            && data.rejectCount * 100 >= (data.confirmCount + data.rejectCount) * 60
+            && data.status == 'rejected'
+            && data.confirmedAtMs == 0
+            && data.expiresAtMs == 0
+          )
+          || (
+            (data.confirmCount + data.rejectCount) > 0
+            && data.rejectCount * 100 < (data.confirmCount + data.rejectCount) * 60
+            && data.confirmCount * 100 >= (data.confirmCount + data.rejectCount) * 60
+            && data.status == 'confirmed'
+            && data.confirmedAtMs > 0
+            && data.expiresAtMs == data.confirmedAtMs + 7200000
+          )
+          || (
+            (
+              (data.confirmCount + data.rejectCount) == 0
+              || (
+                data.confirmCount * 100 < (data.confirmCount + data.rejectCount) * 60
+                && data.rejectCount * 100 < (data.confirmCount + data.rejectCount) * 60
+              )
+            )
+            && data.status == 'pending'
+            && data.confirmedAtMs == 0
+            && data.expiresAtMs == 0
+          )
+        );
+    }
+
+    function isValidOccurrence(data) {
+      return data.keys().hasAll([
+          'bairro',
+          'bairroNormalizado',
+          'tipo',
+          'pontos',
+          'descricao',
+          'userId',
+          'userName',
+          'status',
+          'confirmCount',
+          'rejectCount',
+          'confirmedAtMs',
+          'expiresAtMs',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'bairro',
+          'bairroNormalizado',
+          'tipo',
+          'pontos',
+          'peso',
+          'descricao',
+          'localReferencia',
+          'periodo',
+          'lat',
+          'lng',
+          'gpsDistanceKm',
+          'userId',
+          'userName',
+          'status',
+          'confirmCount',
+          'rejectCount',
+          'confirmedAtMs',
+          'expiresAtMs',
+          'penaltyApplied',
+          'createdAt'
+        ])
+        && data.bairro is string
+        && data.bairro.size() >= 2
+        && data.bairro.size() <= 100
+        && data.bairroNormalizado is string
+        && data.bairroNormalizado.size() >= 2
+        && data.bairroNormalizado.size() <= 100
+        && data.bairroNormalizado.matches('^[a-z0-9 \'/-]+$')
+        && isOfficialSalvadorBairro(data.bairro, data.bairroNormalizado)
+        && data.tipo is string
+        && isValidOccurrenceType(data.tipo)
+        && data.pontos is int
+        && data.pontos in [1, 2, 3, 4, 5, 7]
+        && (!('peso' in data) || (data.peso is int && data.peso in [1, 2, 3]))
+        && data.descricao is string
+        && data.descricao.size() >= 3
+        && data.descricao.size() <= 280
+        && (!('localReferencia' in data) || (data.localReferencia is string && data.localReferencia.size() <= 80))
+        && (!('periodo' in data) || (data.periodo is string && isValidPeriodo(data.periodo)))
+        && (!('lat' in data) || (data.lat is number && data.lat >= -90.0 && data.lat <= 90.0))
+        && (!('lng' in data) || (data.lng is number && data.lng >= -180.0 && data.lng <= 180.0))
+        && (!('gpsDistanceKm' in data) || (data.gpsDistanceKm is number && data.gpsDistanceKm >= 0.0 && data.gpsDistanceKm <= 25000.0))
+        && isValidId(data.userId)
+        && data.userName is string
+        && data.userName.size() >= 1
+        && data.userName.size() <= 120
+        && data.createdAt is timestamp
+        && isValidVotingState(data);
+    }
+
+    function isValidOccurrenceVote(data, occurrenceId, voterId) {
+      return data.keys().hasAll(['occurrenceId', 'userId', 'vote', 'updatedAt'])
+        && data.keys().hasOnly(['occurrenceId', 'userId', 'vote', 'updatedAt'])
+        && isValidId(data.occurrenceId)
+        && data.occurrenceId == occurrenceId
+        && isValidId(data.userId)
+        && data.userId == voterId
+        && data.userId == request.auth.uid
+        && data.vote in ['confirm', 'reject']
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && (!('reputationScore' in incoming()) || incoming().reputationScore == 5.0)
+        && (!('subscriptionStatus' in incoming()) || incoming().subscriptionStatus == 'trial');
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'photoDataUrl',
+          'reputationScore',
+          'rejectedCount',
+          'confirmedReportsCount',
+          'trialStartedAtMs',
+          'subscriptionStatus'
+        ])
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && (!('trialStartedAtMs' in existing()) || incoming().trialStartedAtMs == existing().trialStartedAtMs);
+      allow delete: if false;
+    }
+
+    match /reputations/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isValidReputation(incoming(), userId)
+        && incoming().updatedAt == request.time
+        && (
+          (request.auth.uid == userId && incoming().score == 5.0 && incoming().rejectedCount == 0 && incoming().confirmedCount == 0)
+          || (incoming().score >= 4.0 && incoming().score <= 5.0 && incoming().rejectedCount <= 1 && incoming().confirmedCount <= 1)
+        );
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidReputation(incoming(), userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['score', 'rejectedCount', 'confirmedCount', 'updatedAt'])
+        && incoming().userId == existing().userId
+        && (incoming().score - existing().score) >= -1.0
+        && (incoming().score - existing().score) <= 1.0
+        && (incoming().rejectedCount - existing().rejectedCount) >= -1
+        && (incoming().rejectedCount - existing().rejectedCount) <= 1
+        && (incoming().confirmedCount - existing().confirmedCount) >= -1
+        && (incoming().confirmedCount - existing().confirmedCount) <= 1
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /neighborhoods/{neighborhoodId} {
+      allow get: if isSignedIn() && isValidId(neighborhoodId);
+      allow list: if isSignedIn() && request.query.limit <= 200;
+      allow create, update: if isSignedIn()
+        && isValidId(neighborhoodId)
+        && isValidSalvadorNeighborhood(incoming(), neighborhoodId)
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /occurrences/{occurrenceId} {
+      allow get: if isSignedIn() && isValidId(occurrenceId);
+      allow list: if isSignedIn() && request.query.limit <= 150;
+      allow create: if isSignedIn()
+        && isValidId(occurrenceId)
+        && isValidOccurrence(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().pontos in [1, 2, 3]
+        && incoming().peso in [1, 2, 3]
+        && incoming().pontos == incoming().peso
+        && (
+          !exists(/databases/$(database)/documents/reputations/$(request.auth.uid))
+          || get(/databases/$(database)/documents/reputations/$(request.auth.uid)).data.score > 2.0
+        )
+        && incoming().status == 'pending'
+        && incoming().confirmCount == 0
+        && incoming().rejectCount == 0
+        && incoming().confirmedAtMs == 0
+        && incoming().expiresAtMs == 0
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(occurrenceId)
+        && isValidOccurrence(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'confirmCount',
+          'rejectCount',
+          'status',
+          'confirmedAtMs',
+          'expiresAtMs',
+          'penaltyApplied'
+        ])
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (
+          incoming().status != 'confirmed'
+          || (
+            incoming().confirmedAtMs >= existing().createdAt.toMillis() - 300000
+            && incoming().confirmedAtMs <= request.time.toMillis() + 300000
+          )
+        )
+        && (incoming().confirmCount - existing().confirmCount) >= -1
+        && (incoming().confirmCount - existing().confirmCount) <= 1
+        && (incoming().rejectCount - existing().rejectCount) >= -1
+        && (incoming().rejectCount - existing().rejectCount) <= 1
+        && existsAfter(/databases/$(database)/documents/occurrences/$(occurrenceId)/votes/$(request.auth.uid));
+      allow delete: if false;
+
+      match /votes/{voterId} {
+        allow get: if isSignedIn()
+          && isValidId(occurrenceId)
+          && isValidId(voterId)
+          && request.auth.uid == voterId;
+        allow list: if false;
+        allow create: if isSignedIn()
+          && isValidId(occurrenceId)
+          && isValidId(voterId)
+          && request.auth.uid == voterId
+          && isValidOccurrenceVote(incoming(), occurrenceId, voterId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/occurrences/$(occurrenceId))
+          && getAfter(/databases/$(database)/documents/occurrences/$(occurrenceId)).data.confirmCount >= 0;
+        allow update: if isSignedIn()
+          && isValidId(occurrenceId)
+          && isValidId(voterId)
+          && request.auth.uid == voterId
+          && isValidOccurrenceVote(incoming(), occurrenceId, voterId)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['vote', 'updatedAt'])
+          && incoming().occurrenceId == existing().occurrenceId
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/occurrences/$(occurrenceId))
+          && getAfter(/databases/$(database)/documents/occurrences/$(occurrenceId)).data.confirmCount >= 0;
+        allow delete: if false;
+      }
+    }
+  }
+}

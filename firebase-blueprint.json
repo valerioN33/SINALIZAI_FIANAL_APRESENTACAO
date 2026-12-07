@@ -1,0 +1,326 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado do usuário autenticado do SinalizAi, incluindo reputação em estrelas e estado do trial de 90 dias.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Nome completo do usuário.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Endereço de e-mail do usuário.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "description": "Miniatura compacta da foto de perfil do usuário em base64 (JPEG/PNG/WebP) ou vazio.",
+          "maxLength": 60000,
+          "pattern": "^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "reputationScore": {
+          "type": "number",
+          "description": "Score dinâmico de reputação em estrelas (0.0 a 5.0)."
+        },
+        "rejectedCount": {
+          "type": "integer",
+          "description": "Quantidade de relatos rejeitados pela comunidade."
+        },
+        "confirmedReportsCount": {
+          "type": "integer",
+          "description": "Quantidade de relatos confirmados pela comunidade."
+        },
+        "trialStartedAtMs": {
+          "type": "integer",
+          "description": "Carimbo em ms do início do período de 90 dias de trial irrestrito."
+        },
+        "subscriptionStatus": {
+          "type": "string",
+          "description": "Estado de assinatura e acesso da conta.",
+          "enum": ["trial", "active", "read_only"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Carimbo de data e hora da criação do perfil no servidor."
+        }
+      },
+      "required": ["name", "email", "createdAt"]
+    },
+    "AuthorReputation": {
+      "title": "AuthorReputation",
+      "description": "Pontuação pública não-PII de reputação do autor (0.0 a 5.0 estrelas), atualizada pela moderação comunitária.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID do usuário avaliado.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "score": {
+          "type": "number",
+          "description": "Pontuação dinâmica entre 0.0 e 5.0 estrelas."
+        },
+        "rejectedCount": {
+          "type": "integer",
+          "description": "Total de relatos rejeitados (60%+ não procede)."
+        },
+        "confirmedCount": {
+          "type": "integer",
+          "description": "Total de relatos confirmados (60%+ sim)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Carimbo de data e hora da última atualização no servidor."
+        }
+      },
+      "required": ["userId", "score", "rejectedCount", "confirmedCount", "updatedAt"]
+    },
+    "Occurrence": {
+      "title": "Occurrence",
+      "description": "Registro comunitário de ocorrência em Salvador com coordenadas GPS opcionais, peso 1 a 3, moderação 60/40 e expiração em 120 minutos.",
+      "type": "object",
+      "properties": {
+        "bairro": {
+          "type": "string",
+          "description": "Nome oficial do bairro de Salvador.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "bairroNormalizado": {
+          "type": "string",
+          "description": "Nome do bairro normalizado (minúsculo e sem acentos) para consultas.",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9 '\\-/]+$"
+        },
+        "tipo": {
+          "type": "string",
+          "description": "Classificação da ocorrência reportada.",
+          "enum": [
+            "Assalto",
+            "Troca de tiros",
+            "Disparo de arma de fogo",
+            "Iluminação ruim",
+            "Outros"
+          ]
+        },
+        "pontos": {
+          "type": "integer",
+          "description": "Peso de pontuação da ocorrência (1, 2 ou 3)."
+        },
+        "peso": {
+          "type": "integer",
+          "description": "Peso selecionado do alerta (1, 2 ou 3)."
+        },
+        "descricao": {
+          "type": "string",
+          "description": "Descrição breve do ocorrido.",
+          "minLength": 3,
+          "maxLength": 280
+        },
+        "localReferencia": {
+          "type": "string",
+          "description": "Ponto de referência ou via próxima (opcional).",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "periodo": {
+          "type": "string",
+          "description": "Período do dia em que ocorreu o relato.",
+          "enum": [
+            "Manhã",
+            "Tarde",
+            "Noite",
+            "Madrugada"
+          ]
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude opcional capturada pelo navegador no momento do relato."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude opcional capturada pelo navegador no momento do relato."
+        },
+        "gpsDistanceKm": {
+          "type": "number",
+          "description": "Distância opcional em km até o bairro informado (sem trava de raio durante testes)."
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID do usuário autor da ocorrência.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "description": "Nome de exibição do autor.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "description": "Estado de moderação comunitária (pending, confirmed em 60%+ Sim ou rejected em 60%+ Não).",
+          "enum": ["pending", "confirmed", "rejected"]
+        },
+        "confirmCount": {
+          "type": "integer",
+          "description": "Quantidade de votos Sim confirmando a ocorrência."
+        },
+        "rejectCount": {
+          "type": "integer",
+          "description": "Quantidade de votos Não informando que a ocorrência não procede."
+        },
+        "confirmedAtMs": {
+          "type": "integer",
+          "description": "Timestamp em ms de quando atingiu 60% de confirmação (0 enquanto pendente ou rejeitada)."
+        },
+        "expiresAtMs": {
+          "type": "integer",
+          "description": "Timestamp em ms da expiração após 120 minutos (0 enquanto pendente ou rejeitada)."
+        },
+        "penaltyApplied": {
+          "type": "boolean",
+          "description": "Indica se o alerta atingiu 60%+ de rejeição e aplicou penalidade ao autor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Carimbo de data e hora do registro no servidor."
+        }
+      },
+      "required": [
+        "bairro",
+        "bairroNormalizado",
+        "tipo",
+        "pontos",
+        "descricao",
+        "userId",
+        "userName",
+        "status",
+        "confirmCount",
+        "rejectCount",
+        "confirmedAtMs",
+        "expiresAtMs",
+        "createdAt"
+      ]
+    },
+    "OccurrenceVote": {
+      "title": "OccurrenceVote",
+      "description": "Voto único por usuário autenticado para confirmar (Sim) ou contestar (Não) uma ocorrência.",
+      "type": "object",
+      "properties": {
+        "occurrenceId": {
+          "type": "string",
+          "description": "ID da ocorrência votada.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID do usuário votante.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vote": {
+          "type": "string",
+          "description": "Decisão do voto comunitário.",
+          "enum": ["confirm", "reject"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Carimbo de data e hora do voto no servidor."
+        }
+      },
+      "required": ["occurrenceId", "userId", "vote", "updatedAt"]
+    },
+    "SalvadorNeighborhood": {
+      "title": "SalvadorNeighborhood",
+      "description": "Catálogo oficial dos 171 bairros de Salvador (BA) permitidos no aplicativo.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Identificador URL-safe do bairro oficial de Salvador.",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "nome": {
+          "type": "string",
+          "description": "Nome oficial do bairro em Salvador.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "normalizado": {
+          "type": "string",
+          "description": "Nome normalizado em minúsculas e sem acentos para pesquisa restrita a Salvador.",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9 '\\-/]+$"
+        },
+        "zona": {
+          "type": "string",
+          "description": "Macro-zona territorial em Salvador.",
+          "enum": [
+            "Centro & Baía",
+            "Orla Atlântica",
+            "Miolo & Paralela",
+            "Cidade Baixa",
+            "Subúrbio Ferroviário"
+          ]
+        },
+        "lat": {
+          "type": "number",
+          "description": "Latitude aproximada do centroide do bairro em Salvador."
+        },
+        "lng": {
+          "type": "number",
+          "description": "Longitude aproximada do centroide do bairro em Salvador."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Carimbo de data e hora da sincronização no servidor."
+        }
+      },
+      "required": ["slug", "nome", "normalizado", "zona", "lat", "lng", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfis privados dos usuários autenticados, acessíveis apenas pelo próprio dono."
+    },
+    "/reputations/{userId}": {
+      "schema": { "$ref": "#/entities/AuthorReputation" },
+      "description": "Pontuação de reputação em estrelas (5.0 a 0.0) usada para bloqueio de emissores abaixo de 2.0."
+    },
+    "/neighborhoods/{neighborhoodId}": {
+      "schema": { "$ref": "#/entities/SalvadorNeighborhood" },
+      "description": "Catálogo oficial dos 171 bairros de Salvador armazenado no banco de dados."
+    },
+    "/occurrences/{occurrenceId}": {
+      "schema": { "$ref": "#/entities/Occurrence" },
+      "description": "Ocorrências comunitárias registradas exclusivamente para os 171 bairros oficiais de Salvador."
+    },
+    "/occurrences/{occurrenceId}/votes/{voterId}": {
+      "schema": { "$ref": "#/entities/OccurrenceVote" },
+      "description": "Votos individuais de confirmação ou rejeição vinculados a cada ocorrência."
+    }
+  }
+}
